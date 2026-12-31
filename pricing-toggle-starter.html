@@ -136,7 +136,9 @@
       cursor: pointer;
     }
   </style>
+
 </head>
+<script defer src="app.js"></script>
 
 <body>
 
@@ -148,45 +150,8 @@
     <button type="button" data-billing="yearly">Yearly</button>
   </div>
 
-  <!-- Hardcoded cards. For the bonus, delete these and generate them from a JS array instead -->
+
   <div class="cards">
-
-    <div class="card">
-      <h2>Basic</h2>
-      <p class="price" data-monthly="10">$10</p>
-      <p class="period">per month</p>
-      <span class="badge">Save 2 months</span>
-      <ul>
-        <li>1 project</li>
-        <li>Email support</li>
-      </ul>
-      <button type="button" class="choose">Choose Basic</button>
-    </div>
-
-    <div class="card featured">
-      <h2>Pro</h2>
-      <p class="price" data-monthly="25">$25</p>
-      <p class="period">per month</p>
-      <span class="badge">Save 2 months</span>
-      <ul>
-        <li>10 projects</li>
-        <li>Priority support</li>
-      </ul>
-      <button type="button" class="choose">Choose Pro</button>
-    </div>
-
-    <div class="card">
-      <h2>Enterprise</h2>
-      <p class="price" data-monthly="60">$60</p>
-      <p class="period">per month</p>
-      <span class="badge">Save 2 months</span>
-      <ul>
-        <li>Unlimited projects</li>
-        <li>Dedicated support</li>
-      </ul>
-      <button type="button" class="choose">Choose Enterprise</button>
-    </div>
-
   </div>
 
   <script>
@@ -198,44 +163,6 @@
     //   .period                        -> text under the price ("per month" / "per year")
     //   .badge                         -> add/remove the "visible" class
     //   button.active                  -> move this class to the clicked toggle button
-
-
-    // Toggle class 
-    const YEARLY_MULTIPLIER = 10;
-    const toggleButtons = document.querySelectorAll('.toggle button');
-    const prices = document.querySelectorAll('.card .price');
-    const periods = document.querySelectorAll('.card .period');
-    const badges = document.querySelectorAll('.card .badge');
-
-    toggleButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-
-        // Mark only the clicked button as active
-        toggleButtons.forEach(function (btn) {
-          btn.classList.toggle('active', btn === button);
-        });
-
-        // Update Cards
-        const pricingMode = button.dataset.billing;
-
-        const isYearly = pricingMode === 'yearly';
-        const multiplier = isYearly ? YEARLY_MULTIPLIER : 1;
-        const label = isYearly ? 'per year' : 'per month';
-
-        prices.forEach(function (price) {
-          price.textContent = '$' + Number(price.dataset.monthly) * multiplier;
-        });
-
-        periods.forEach(function (period) {
-          period.textContent = label;
-        });
-
-        badges.forEach(function (badge) {
-          badge.classList.toggle('visible', isYearly);
-        });
-
-      })
-    });
   </script>
 </body>
 
