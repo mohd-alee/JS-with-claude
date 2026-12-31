@@ -1,3 +1,6 @@
+let mode = "monthly";
+const YEARLY_MULTIPLIER = 10;
+
 const plans = [
 	{
 		name: "Basic",
@@ -18,34 +21,33 @@ const plans = [
 		featured: false,
 	},
 ];
+function render() {
+	const isYearly = mode === "yearly";
+	const cardsHTML = plans
+		.map(function (plan) {
+			return `<div class="card ${plan.featured ? "featured" : ""}">
+			<h2>${plan.name}</h2>
+			<p class="price">$${isYearly ? plan.monthlyPrice * YEARLY_MULTIPLIER : plan.monthlyPrice}</p>
+			<p class="period">per ${isYearly ? "year" : "month"}</p>
+			<span class="badge ${isYearly ? "visible" : ""}">Save 2 months</span>
+			<ul>
+				${plan.features
+					.map(function (feature) {
+						return `<li>${feature}</li>`;
+					})
+					.join("")}
+			</ul>
+			<button type="button" class="choose">Choose ${plan.name}</button>
+		</div>`;
+		})
+		.join("");
 
-const html = plans
-	.map(function (plan) {
-		return `<div class="card ${plan.featured ? "featured" : ""}">
-        <h2>${plan.name}</h2>
-        <p class="price" data-monthly="${plan.monthlyPrice}">$${plan.monthlyPrice}</p>
-        <p class="period">per month</p>
-        <span class="badge">Save 2 months</span>
-        <ul>
-			${plan.features
-				.map(function (feature) {
-					return `<li>${feature}</li>`;
-				})
-				.join("")}
-        </ul>
-        <button type="button" class="choose">Choose ${plan.name}</button>
-      </div>`;
-	})
-	.join("");
-
-document.querySelector(".cards").innerHTML = html;
+	document.querySelector(".cards").innerHTML = cardsHTML;
+}
+render();
 
 // Toggle class
-const YEARLY_MULTIPLIER = 10;
 const toggleButtons = document.querySelectorAll(".toggle button");
-const prices = document.querySelectorAll(".card .price");
-const periods = document.querySelectorAll(".card .period");
-const badges = document.querySelectorAll(".card .badge");
 
 toggleButtons.forEach(function (button) {
 	button.addEventListener("click", function () {
@@ -53,24 +55,7 @@ toggleButtons.forEach(function (button) {
 		toggleButtons.forEach(function (btn) {
 			btn.classList.toggle("active", btn === button);
 		});
-
-		// Update Cards
-		const pricingMode = button.dataset.billing;
-
-		const isYearly = pricingMode === "yearly";
-		const multiplier = isYearly ? YEARLY_MULTIPLIER : 1;
-		const label = isYearly ? "per year" : "per month";
-
-		prices.forEach(function (price) {
-			price.textContent = "$" + Number(price.dataset.monthly) * multiplier;
-		});
-
-		periods.forEach(function (period) {
-			period.textContent = label;
-		});
-
-		badges.forEach(function (badge) {
-			badge.classList.toggle("visible", isYearly);
-		});
+		mode = button.dataset.billing;
+		render();
 	});
 });
