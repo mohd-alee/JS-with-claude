@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing toggle</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1b1f27;
+      --muted: #667085;
+      --line: #dfe3ea;
+      --accent: #2f5bea;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px 20px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.75rem;
+      margin: 0 0 24px;
+    }
+
+    /* ---------- Toggle ---------- */
+    .toggle {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .toggle button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    /* Your JS adds/removes this class */
+    .toggle button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .toggle button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Cards ---------- */
+    .cards {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 24px;
+    }
+
+    .card.featured {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+
+    .price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .period {
+      color: var(--muted);
+      margin: 4px 0 16px;
+    }
+
+    /* Hidden by default. Your JS shows it in yearly mode */
+    .badge {
+      display: none;
+      background: #e7f6ec;
+      color: #1a7f3c;
+      font-size: 0.875rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .badge.visible {
+      display: inline-block;
+    }
+
+    .card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .card .choose {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Choose your plan</h1>
+
+  <!-- Toggle: data-billing tells your JS which mode was clicked -->
+  <div class="toggle">
+    <button type="button" class="active" data-billing="monthly">Monthly</button>
+    <button type="button" data-billing="yearly">Yearly</button>
+  </div>
+
+  <!-- Hardcoded cards. For the bonus, delete these and generate them from a JS array instead -->
+  <div class="cards">
+
+    <div class="card">
+      <h2>Basic</h2>
+      <p class="price" data-monthly="10">$10</p>
+      <p class="period">per month</p>
+      <span class="badge">Save 2 months</span>
+      <ul>
+        <li>1 project</li>
+        <li>Email support</li>
+      </ul>
+      <button type="button" class="choose">Choose Basic</button>
+    </div>
+
+    <div class="card featured">
+      <h2>Pro</h2>
+      <p class="price" data-monthly="25">$25</p>
+      <p class="period">per month</p>
+      <span class="badge">Save 2 months</span>
+      <ul>
+        <li>10 projects</li>
+        <li>Priority support</li>
+      </ul>
+      <button type="button" class="choose">Choose Pro</button>
+    </div>
+
+    <div class="card">
+      <h2>Enterprise</h2>
+      <p class="price" data-monthly="60">$60</p>
+      <p class="period">per month</p>
+      <span class="badge">Save 2 months</span>
+      <ul>
+        <li>Unlimited projects</li>
+        <li>Dedicated support</li>
+      </ul>
+      <button type="button" class="choose">Choose Enterprise</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Your JavaScript goes here.
+    //
+    // Hooks already in the markup:
+    //   .toggle button[data-billing]   -> "monthly" or "yearly"
+    //   .price[data-monthly]           -> the monthly price as a number
+    //   .period                        -> text under the price ("per month" / "per year")
+    //   .badge                         -> add/remove the "visible" class
+    //   button.active                  -> move this class to the clicked toggle button
+
+
+    // Toggle class 
+    const YEARLY_MULTIPLIER = 10;
+    const toggleButtons = document.querySelectorAll('.toggle button');
+    const prices = document.querySelectorAll('.card .price');
+    const periods = document.querySelectorAll('.card .period');
+    const badges = document.querySelectorAll('.card .badge');
+
+    toggleButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+
+        // Mark only the clicked button as active
+        toggleButtons.forEach(function (btn) {
+          btn.classList.toggle('active', btn === button);
+        });
+
+        // Update Cards
+        const pricingMode = button.dataset.billing;
+
+        const isYearly = pricingMode === 'yearly';
+        const multiplier = isYearly ? YEARLY_MULTIPLIER : 1;
+        const label = isYearly ? 'per year' : 'per month';
+
+        prices.forEach(function (price) {
+          price.textContent = '$' + Number(price.dataset.monthly) * multiplier;
+        });
+
+        periods.forEach(function (period) {
+          period.textContent = label;
+        });
+
+        badges.forEach(function (badge) {
+          badge.classList.toggle('visible', isYearly);
+        });
+
+      })
+    });
+  </script>
+</body>
+
+</html>
